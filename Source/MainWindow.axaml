@@ -1,0 +1,261 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:nbod3d.App.Graphics"
+        x:Class="nbod3d.App.MainWindow"
+        Width="1760"
+        Height="1040"
+        MinWidth="1320"
+        MinHeight="860"
+        Background="#071019"
+        TransparencyLevelHint="None"
+        WindowDecorations="Full"
+        ExtendClientAreaToDecorationsHint="True"
+        KeyDown="OnWindowKeyDown"
+        KeyUp="OnWindowKeyUp">
+  <Window.Resources>
+    <SolidColorBrush x:Key="AppBrush" Color="#09111B" />
+    <SolidColorBrush x:Key="ShellBrush" Color="#0F1824" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#132131" />
+    <SolidColorBrush x:Key="PanelAltBrush" Color="#101B28" />
+    <SolidColorBrush x:Key="PanelMutedBrush" Color="#0C1520" />
+    <SolidColorBrush x:Key="StrokeBrush" Color="#23374D" />
+    <SolidColorBrush x:Key="StrokeSoftBrush" Color="#1A2A3B" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#77DBC9" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#07221F" />
+    <SolidColorBrush x:Key="TextBrush" Color="#F4F7FB" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#93A7BC" />
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="Button">
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="MinWidth" Value="88" />
+      <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource StrokeBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="Margin" Value="0,0,14,10" />
+    </Style>
+    <Style Selector="TextBlock.section-title">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.metric-label">
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </Window.Styles>
+
+  <Grid Background="{StaticResource AppBrush}" RowDefinitions="Auto,*" Margin="18">
+    <Border Background="{StaticResource ShellBrush}"
+            BorderBrush="{StaticResource StrokeBrush}"
+            BorderThickness="1"
+            CornerRadius="18"
+            Padding="18"
+            Margin="0,0,0,16">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+        <StackPanel Spacing="4">
+          <TextBlock Text="nbod3d" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+          <TextBlock Text="Curved-space simulation" Foreground="{StaticResource MutedBrush}" />
+        </StackPanel>
+
+        <Border Grid.Column="1"
+                Margin="18,0,0,0"
+                Background="{StaticResource PanelMutedBrush}"
+                BorderBrush="{StaticResource StrokeSoftBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="14,10"
+                VerticalAlignment="Center">
+          <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource MutedBrush}" FontSize="13" />
+        </Border>
+
+        <Button Grid.Column="2"
+                Content="{Binding PlayPauseText}"
+                Command="{Binding TogglePlayCommand}"
+                Margin="12,0,0,0"
+                Background="{StaticResource AccentBrush}"
+                Foreground="{StaticResource AccentTextBrush}"
+                VerticalAlignment="Center" />
+
+        <Button Grid.Column="3"
+                Content="Reset"
+                Command="{Binding LoadRosetteScenarioCommand}"
+                Margin="10,0,0,0"
+                VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,380" ColumnSpacing="16">
+      <Border Grid.Column="0"
+              Background="{StaticResource ShellBrush}"
+              BorderBrush="{StaticResource StrokeBrush}"
+              BorderThickness="1"
+              CornerRadius="18"
+              Padding="14">
+        <Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="4,4,4,12">
+            <StackPanel Spacing="2">
+              <TextBlock Text="Viewport" FontSize="21" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+            </StackPanel>
+
+            <Border Grid.Column="1"
+                    Background="{StaticResource PanelMutedBrush}"
+                    BorderBrush="{StaticResource StrokeSoftBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="12,8"
+                    VerticalAlignment="Center">
+              <TextBlock Text="Click to lock   mouse look   WASD fly   Space up   Ctrl down   Esc release"
+                         Foreground="{StaticResource MutedBrush}"
+                         FontSize="12" />
+            </Border>
+          </Grid>
+
+          <Border x:Name="ViewportHost"
+                  Grid.Row="1"
+                  Background="#050B12"
+                  BorderBrush="#18293B"
+                  BorderThickness="1"
+                  CornerRadius="18"
+                  ClipToBounds="True"
+                  Focusable="True"
+                  PointerPressed="OnViewportPointerPressed"
+                  PointerMoved="OnViewportPointerMoved"
+                  PointerReleased="OnViewportPointerReleased"
+                  PointerWheelChanged="OnViewportPointerWheelChanged"
+                  PointerCaptureLost="OnViewportPointerCaptureLost"
+                  KeyDown="OnViewportKeyDown"
+                  KeyUp="OnViewportKeyUp">
+            <local:SceneViewportControl x:Name="SceneViewport"
+                                       Focusable="False" />
+          </Border>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1"
+              Background="{StaticResource ShellBrush}"
+              BorderBrush="{StaticResource StrokeBrush}"
+              BorderThickness="1"
+              CornerRadius="18"
+              Padding="16">
+        <ScrollViewer>
+          <StackPanel Spacing="16">
+            <Border Background="{StaticResource PanelAltBrush}"
+                    BorderBrush="{StaticResource StrokeSoftBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="14">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Overview" Classes="section-title" />
+                <TextBlock Text="A compact demo for curved-space motion, 3D rendering, and Avalonia-based interaction." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource PanelAltBrush}"
+                    BorderBrush="{StaticResource StrokeSoftBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="14">
+              <StackPanel Spacing="12">
+                <TextBlock Text="Session" Classes="section-title" />
+
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                  <TextBlock Text="Speed" Classes="metric-label" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <Slider Minimum="0.1" Maximum="240.0" Value="{Binding SimulationSpeed}" />
+                    <TextBlock Text="{Binding SimulationSpeed, StringFormat={}{0:0.0}x}" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                  </StackPanel>
+
+                  <TextBlock Grid.Row="1" Text="Trail" Classes="metric-label" VerticalAlignment="Center" />
+                  <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                    <Slider Minimum="0.2" Maximum="24.0" Value="{Binding TrailVisibilityScale}" />
+                    <TextBlock Text="{Binding TrailVisibilityScale, StringFormat={}{0:0.0}}" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                  </StackPanel>
+
+                  <TextBlock Grid.Row="2" Text="Future" Classes="metric-label" VerticalAlignment="Center" />
+                  <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4">
+                    <Slider Minimum="0.0" Maximum="12.0" Value="{Binding FuturePlotScale}" />
+                    <TextBlock Text="{Binding FuturePlotScale, StringFormat={}{0:0.0}}" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource PanelAltBrush}"
+                    BorderBrush="{StaticResource StrokeSoftBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="14">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Overlays" Classes="section-title" />
+                <WrapPanel>
+                  <CheckBox Content="Grid" IsChecked="{Binding ShowGrid}" />
+                  <CheckBox Content="Field" IsChecked="{Binding ShowField}" />
+                  <CheckBox Content="Trail" IsChecked="{Binding ShowTrails}" />
+                  <CheckBox Content="Future" IsChecked="{Binding ShowFuture}" />
+                  <CheckBox Content="Light" IsChecked="{Binding ShowLights}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource PanelAltBrush}"
+                    BorderBrush="{StaticResource StrokeSoftBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="14">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Model" Classes="section-title" />
+                <TextBlock Text="Every body bends local space." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="Bodies and light follow the resulting local straight of that curved field." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="The default scene is a dense composition chosen to make that structure easy to inspect." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource PanelAltBrush}"
+                    BorderBrush="{StaticResource StrokeSoftBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="14">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Composition" Classes="section-title" />
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+                  <Border Width="12" Height="12" CornerRadius="6" Background="#FFF1DA" />
+                  <TextBlock Grid.Column="1" Text="Core center" Foreground="{StaticResource MutedBrush}" />
+
+                  <Border Grid.Row="1" Width="12" Height="12" CornerRadius="6" Background="#F8DFEA" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="Inner spiral" Foreground="{StaticResource MutedBrush}" />
+
+                  <Border Grid.Row="2" Width="12" Height="12" CornerRadius="6" Background="#EFA5C2" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="Petal heart" Foreground="{StaticResource MutedBrush}" />
+
+                  <Border Grid.Row="3" Width="12" Height="12" CornerRadius="6" Background="#F7C5D7" />
+                  <TextBlock Grid.Row="3" Grid.Column="1" Text="Petal body" Foreground="{StaticResource MutedBrush}" />
+
+                  <Border Grid.Row="4" Width="12" Height="12" CornerRadius="6" Background="#97C94A" />
+                  <TextBlock Grid.Row="4" Grid.Column="1" Text="Leaf layer" Foreground="{StaticResource MutedBrush}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource PanelAltBrush}"
+                    BorderBrush="{StaticResource StrokeSoftBrush}"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="14">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Use" Classes="section-title" />
+                <TextBlock Text="Keep Future low when studying the live rose shape." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="Raise Trail to preserve the bloom structure over time." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="Reset returns to the reference rose instantly." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
